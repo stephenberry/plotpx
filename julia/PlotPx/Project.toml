@@ -1,6 +1,6 @@
 name = "PlotPx"
 uuid = "4fe184a6-76fd-4f63-a482-4e3a14f28be0"
-version = "0.1.6"
+version = "0.1.7"
 
 description = "Julia helpers for the plotpx shared library"
 authors = ["PlotPx Contributors"]
