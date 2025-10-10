@@ -134,7 +134,7 @@ PlotPx ships with a collection of rendered PNGs under `docs/examples/`. The snip
 
 ### Magnitude Gradient
 
-![Magnitude gradient](https://raw.githubusercontent.com/stephenberry/plotpx/main/docs/examples/magnitude.png)
+![Magnitude gradient](https://github.com/stephenberry/plotpx/raw/main/docs/examples/magnitude.png)
 
 ```rust
 use plotpx::{write_png, Magnitude};
@@ -159,7 +159,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 ### Concentric Wave Magnitude
 
-![Concentric wave magnitude](https://raw.githubusercontent.com/stephenberry/plotpx/main/docs/examples/magnitude2.png)
+![Concentric wave magnitude](https://github.com/stephenberry/plotpx/raw/main/docs/examples/magnitude2.png)
 
 ```rust
 use plotpx::{write_png, Magnitude};
@@ -193,7 +193,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 ### Magnitude Mapped Surface
 
-![Magnitude mapped surface](https://raw.githubusercontent.com/stephenberry/plotpx/main/docs/examples/magnitude_mapped.png)
+![Magnitude mapped surface](https://github.com/stephenberry/plotpx/raw/main/docs/examples/magnitude_mapped.png)
 
 ```rust
 use plotpx::{write_png, MagnitudeMapped};
@@ -220,7 +220,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 ### Magnitude Mapped Shrink
 
-![Magnitude mapped shrink](https://raw.githubusercontent.com/stephenberry/plotpx/main/docs/examples/magnitude_mapped_shrink.png)
+![Magnitude mapped shrink](https://github.com/stephenberry/plotpx/raw/main/docs/examples/magnitude_mapped_shrink.png)
 
 ```rust
 use plotpx::{write_png, MagnitudeMapped};
@@ -247,7 +247,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 ### Annotated Magnitude Chart
 
-![Annotated magnitude chart](https://raw.githubusercontent.com/stephenberry/plotpx/main/docs/examples/magnitude_annotated.png)
+![Annotated magnitude chart](https://github.com/stephenberry/plotpx/raw/main/docs/examples/magnitude_annotated.png)
 
 ```rust
 use plotpx::{
@@ -298,7 +298,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 ### Spiral Grid
 
-![Spiral grid](https://raw.githubusercontent.com/stephenberry/plotpx/main/docs/examples/spiral_grid.png)
+![Spiral grid](https://github.com/stephenberry/plotpx/raw/main/docs/examples/spiral_grid.png)
 
 ```rust
 use plotpx::{make_color_scheme, write_png, MagnitudeMapped, MagnitudeMappedGrid, Rgba};
@@ -377,7 +377,7 @@ fn plot_spiral(plot: &mut MagnitudeMapped, points: &[(f32, f32)], intensity: f32
 
 ### Heatmap
 
-![Heatmap](https://raw.githubusercontent.com/stephenberry/plotpx/main/docs/examples/heatmap.png)
+![Heatmap](https://github.com/stephenberry/plotpx/raw/main/docs/examples/heatmap.png)
 
 ```rust
 use plotpx::{write_png, Heatmap};
@@ -419,7 +419,7 @@ fn generate_spiral(width: u32, height: u32, num_points: usize, turns: f32) -> Ve
 
 ### Spectrum (Gradient Bars)
 
-![Spectrum sine](https://raw.githubusercontent.com/stephenberry/plotpx/main/docs/examples/spectrum_sine.png)
+![Spectrum sine](https://github.com/stephenberry/plotpx/raw/main/docs/examples/spectrum_sine.png)
 
 ```rust
 use plotpx::{write_png, BarStyle, Spectrum};
@@ -455,7 +455,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 ### Spectrum (Inferno)
 
-![Spectrum complex](https://raw.githubusercontent.com/stephenberry/plotpx/main/docs/examples/spectrum_complex.png)
+![Spectrum complex](https://github.com/stephenberry/plotpx/raw/main/docs/examples/spectrum_complex.png)
 
 ```rust
 use plotpx::{make_color_scheme, write_png, BarStyle, Spectrum, INFERNO_KEY_COLORS};
