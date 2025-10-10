@@ -3,6 +3,12 @@ name = "plotpx"
 version = "0.1.4"
 edition = "2021"
 license = "MIT"
+description = "Pixel-focused plotting engine that renders magnitude grids, heatmaps, and spectra to RGBA buffers"
+readme = "README.md"
+repository = "https://github.com/stephenberry/plotpx"
+documentation = "https://docs.rs/plotpx"
+keywords = ["plotting", "visualization", "graphics", "image-processing"]
+categories = ["visualization", "graphics"]
 
 [lib]
 name = "plotpx"
