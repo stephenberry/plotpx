@@ -29,7 +29,7 @@ HEADER = "# Auto-generated artifact bindings. Update via `scripts/update_artifac
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--metadata-dir", required=True, help="Directory containing *.toml metadata files")
-    parser.add_argument("--release-tag", required=True, help="Git tag for the release (e.g. v0.1.0)")
+    parser.add_argument("--release-tag", required=True, help="Git tag for the release (e.g. v1.0.0)")
     parser.add_argument("--repo", required=True, help="GitHub repo in the form owner/name")
     parser.add_argument(
         "--artifacts-toml",

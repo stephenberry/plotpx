@@ -138,6 +138,9 @@ jobs:
             --repo ${{ github.repository }} \
             --artifacts-toml julia/PlotPx/Artifacts.toml
 
+      - name: Sync Julia project version
+        run: python scripts/sync_versions.py
+
       - name: Create artifact update PR
         uses: peter-evans/create-pull-request@v6
         with:

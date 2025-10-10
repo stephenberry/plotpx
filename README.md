@@ -1,19 +1,136 @@
-# PlotPx - High-Performance Rust Plotting Library
+# PlotPx – High-Performance Rust Plotting
 
-PlotPx is a high-performance Rust plotting library focused on fast pixel-based image generation.
+PlotPx is a pixel-focused plotting engine written in Rust. It targets workloads where you need to turn magnitude arrays, heatmaps, or spectral data into RGBA images with minimal overhead. The library can be consumed directly from Rust, via a C FFI, or through the bundled Julia helper package.
 
-## Core Modules
+## Highlights
+- **Magnitude plotting** – render scalar fields with automatic min/max tracking and color remapping.
+- **Mapped magnitude grids** – upscale/downscale structured data while keeping the original grid topology intact.
+- **Heatmaps** – drop weighted points into a soft-stamped accumulator to probe spatial density.
+- **Spectrums** – visualise FFT output with multiple bar styles, peak markers, and custom palettes.
+- **Color schemes** – use the bundled gradients or supply your own RGBA table.
 
-- **Magnitude plotting** - Direct pixel plotting with normalization
-- **MagnitudeMapped** - Coordinate mapping and scaling
-- **MagnitudeMappedGrid** - Grid layouts with shared scaling
-- **Heatmap** - Density plotting with customizable stamps
-- **Spectrum** - Frequency spectrum visualization with multiple styles
-- **Color schemes** - Multiple built-in color gradients
+All renderers produce raw RGBA bytes which can be written to disk through the `write_png` helper or forwarded to external consumers.
 
-## Example Output
+## Installation
 
-Run `cargo test -- --nocapture` to regenerate the gallery in `docs/examples/`.
+### Rust crate
+Add PlotPx to your project via Cargo:
+
+```bash
+cargo add plotpx
+```
+
+If you are working from a local checkout instead, use a path or git dependency:
+
+```toml
+[dependencies]
+plotpx = { git = "https://github.com/stephenberry/plotpx.git", tag = "vX.Y.Z" }
+```
+For FFI consumers, build the `cdylib` target to produce the shared library:
+
+```bash
+cargo build --release --features ""
+# Shared object lands in target/release/ (platform-specific extension)
+```
+
+### Julia helper project
+A lightweight Julia package ships in `julia/PlotPx`. It knows how to download GitHub release artifacts (`Artifacts.toml`) or fall back to the locally-built shared library.
+
+```bash
+julia --project=julia/PlotPx -e 'using Pkg; Pkg.develop(path="julia/PlotPx"); Pkg.instantiate()'
+```
+
+You can now load the wrapper from Julia:
+
+```julia
+julia --project=julia/PlotPx
+julia> using PlotPx
+julia> PlotPx.load_plotpx()  # downloads artifacts or uses target/release
+```
+
+## Quickstart (Rust)
+
+```rust
+use plotpx::{write_png, Magnitude};
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    const W: u32 = 512;
+    const H: u32 = 512;
+    let mut plot = Magnitude::new(W, H);
+
+    for y in 0..H {
+        for x in 0..W {
+            let value = (x + y) as f32 / (W + H) as f32;
+            plot.add_point(x, y, value);
+        }
+    }
+
+    let rgba = plot.render();
+    write_png("magnitude.png", &rgba, W, H)?;
+    Ok(())
+}
+```
+
+Run the example with `cargo run --release --bin your_binary`. The helper stores the PNG in the current directory.
+
+## Quickstart (Julia)
+
+```julia
+using PlotPx
+
+# 4×6 magnitude surface
+surface = reshape(Float32[ x + y for y in 0:3, x in 0:5 ], 4, 6)
+bytes = PlotPx.write_png_bytes(surface)
+
+open("surface.png", "w") do io
+    write(io, bytes)
+end
+```
+
+`write_png_bytes` accepts keyword arguments such as `saturation` or custom RGBA color tables. File helpers (`write_png_file`) are also available.
+
+## Using PlotPx from other languages (FFI)
+
+Compile the crate with `cargo build --release --target <triple>` to obtain the shared library. The exported symbols follow the naming convention `plotpx_write_*` and operate on plain C types. A minimal C usage example:
+
+```c
+#include <stdint.h>
+#include <stdio.h>
+
+typedef struct {
+    uint8_t *data;
+    size_t len;
+} PlotpxBuffer;
+
+extern int plotpx_write_magnitude_png_buffer(const float *data, size_t len,
+                                             uint32_t width, uint32_t height,
+                                             float saturation,
+                                             const uint8_t *colors,
+                                             size_t colors_len,
+                                             PlotpxBuffer *out);
+extern void plotpx_free_buffer(PlotpxBuffer buffer);
+
+int main(void) {
+    float data[16] = {0};
+    PlotpxBuffer png = {0};
+    if (plotpx_write_magnitude_png_buffer(data, 16, 4, 4, 0.0f,
+                                          NULL, 0, &png) != 0) {
+        fprintf(stderr, "render failed\n");
+        return 1;
+    }
+    FILE *fp = fopen("grid.png", "wb");
+    fwrite(png.data, 1, png.len, fp);
+    fclose(fp);
+    plotpx_free_buffer(png);
+    return 0;
+}
+```
+
+Remember to call `plotpx_free_buffer` on buffers that PlotPx allocates for you. Spectrum rendering uses `PlotpxSpectrumConfig` to describe bar styling—refer to `src/ffi.rs` for the full struct definitions and invariants enforced by the library.
+
+## Example Gallery
+
+PlotPx ships with a collection of rendered PNGs under `docs/examples/`. The snippets below show how each image is produced.
 
 ### Magnitude Gradient
 
@@ -25,7 +142,6 @@ use plotpx::{write_png, Magnitude};
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     const W: u32 = 512;
     const H: u32 = 512;
-
     let mut plot = Magnitude::new(W, H);
 
     for y in 0..H {
@@ -51,8 +167,8 @@ use plotpx::{write_png, Magnitude};
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     const W: u32 = 512;
     const H: u32 = 512;
-
     let mut plot = Magnitude::new(W, H);
+
     let center_x = W as f32 / 2.0;
     let center_y = H as f32 / 2.0;
     let frequency = 20.0;
@@ -87,7 +203,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     const H_DATA: u32 = 128;
     const W: u32 = 640;
     const H: u32 = 480;
-
     let mut plot = MagnitudeMapped::new(W_DATA, H_DATA, W, H);
 
     for y in 0..H_DATA {
@@ -115,7 +230,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     const H_DATA: u32 = 512;
     const W: u32 = 256;
     const H: u32 = 256;
-
     let mut plot = MagnitudeMapped::new(W_DATA, H_DATA, W, H);
 
     for y in 0..H_DATA {
@@ -143,7 +257,6 @@ use plotpx::{
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     const W: u32 = 1024;
     const H: u32 = 576;
-
     let mut plot = Magnitude::new(W, H);
 
     for y in 0..H {
@@ -173,7 +286,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     );
 
     let chart = plot.render_default_with_annotations(&annotations);
-    write_png("docs/examples/magnitude_annotated.png", &chart.pixels, chart.width, chart.height)?;
+    write_png(
+        "docs/examples/magnitude_annotated.png",
+        &chart.pixels,
+        chart.width,
+        chart.height,
+    )?;
     Ok(())
 }
 ```
@@ -202,7 +320,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
     }
 
-    let spiral_color_scheme: Vec<Rgba> = vec![
+    let palette: Vec<Rgba> = vec![
         [20, 0, 100, 255],
         [50, 0, 200, 255],
         [0, 100, 255, 255],
@@ -216,9 +334,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         [200, 0, 200, 255],
     ];
 
-    let colors = make_color_scheme(&spiral_color_scheme, 128);
+    let colors = make_color_scheme(&palette, 128);
     let image = grid.render(&colors);
-    write_png("docs/examples/spiral_grid.png", &image, PLOT_SIZE * GRID_SIZE as u32, PLOT_SIZE * GRID_SIZE as u32)?;
+    write_png(
+        "docs/examples/spiral_grid.png",
+        &image,
+        PLOT_SIZE * GRID_SIZE as u32,
+        PLOT_SIZE * GRID_SIZE as u32,
+    )?;
     Ok(())
 }
 
@@ -240,13 +363,13 @@ fn generate_spiral(width: u32, height: u32, num_points: usize, turns: f32) -> Ve
     data
 }
 
-fn plot_spiral(plot: &mut MagnitudeMapped, spiral_points: &[(f32, f32)], intensity: f32) {
+fn plot_spiral(plot: &mut MagnitudeMapped, points: &[(f32, f32)], intensity: f32) {
     plot.reset();
-    for &(x, y) in spiral_points {
-        let x = x as u32;
-        let y = y as u32;
-        if x < plot.input_width && y < plot.input_height {
-            plot.add_point(x, y, intensity);
+    for &(x, y) in points {
+        let px = x as u32;
+        let py = y as u32;
+        if px < plot.input_width && py < plot.input_height {
+            plot.add_point(px, py, intensity);
         }
     }
 }
@@ -263,10 +386,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     const W: u32 = 512;
     const H: u32 = 512;
     const NPOINTS: usize = 600;
-
     let mut heatmap = Heatmap::new(W, H);
-    let data = generate_spiral(W, H, NPOINTS, 10.0);
 
+    let data = generate_spiral(W, H, NPOINTS, 10.0);
     for (x, y) in data {
         heatmap.add_point(x as u32, y as u32);
     }
@@ -306,14 +428,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     const BINS: u32 = 256;
     const W: u32 = 640;
     const H: u32 = 360;
-
     let mut plot = Spectrum::new(BINS, W, H);
     plot.style = BarStyle::Gradient;
     plot.show_peaks = true;
     plot.bar_width_factor = 0.8;
 
     let mut magnitudes = vec![0.0f32; BINS as usize];
-    let peak_bin = 64;
+    let peak_bin = 64usize;
     magnitudes[peak_bin] = 1.0;
 
     for i in 1..=10 {
@@ -343,7 +464,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     const BINS: u32 = 256;
     const W: u32 = 640;
     const H: u32 = 360;
-
     let mut plot = Spectrum::new(BINS, W, H);
     plot.style = BarStyle::Solid;
     plot.show_peaks = true;
@@ -374,80 +494,23 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 }
 ```
 
-## Building and Running
+The generating code also lives in `src/main.rs` inside the `tests::generates_example_gallery` integration test. Regenerate all artefacts with:
 
 ```bash
-cargo build --release
+cargo test -- --nocapture
 ```
 
-## Dependencies
+### Customising color schemes
+Use `make_color_scheme` to resample a list of RGBA knot points. The helper returns an evenly spaced palette that matches the renderer’s expectations.
 
-- `png` - PNG encoding/decoding
-- `num-complex` - Complex number support
+## Development & Testing
 
-# Julia Integration
+- `cargo fmt` – format the Rust sources
+- `cargo clippy --all-targets --all-features` – lint the codebase
+- `cargo test` – run unit and integration tests (also rebuilds the PNG gallery)
+- `julia --project=julia/PlotPx -e 'using Pkg; Pkg.test()'` – exercise the Julia
+wrapper against the shared library
 
-PlotPx ships a shared library (`cdylib`) together with a Julia module that wraps the FFI. This lets you drive the renderer from Julia and receive PNG bytes or save them straight to disk.
+## License
 
-The Julia package looks for prebuilt binaries published as GitHub release artifacts first. When a matching artifact is present, `Pkg.Artifacts` downloads it automatically; otherwise the wrapper falls back to the crate's local `target/release` output, so building from source still works for development builds.
-
-### Prerequisites
-
-- Instantiate the Julia project to download the prebuilt `libplotpx` artifact (the helper installs the Rust shared library automatically):
-  ```bash
-  julia --project=julia/PlotPx -e 'using Pkg; Pkg.instantiate()'
-  ```
-- (Optional) Run the Julia package tests end-to-end:
-  ```bash
-  JULIA_DEPOT_PATH=$(mktemp -d) julia --project=julia/PlotPx julia/PlotPx/test/runtests.jl
-  ```
-
-If you're working on the Rust sources and want the Julia helper to use a local build instead, run `cargo build --release`; the wrapper detects `target/release/libplotpx.*` automatically.
-
-### Using the helper module from Julia
-
-```julia
-using Pkg
-Pkg.activate("julia/PlotPx")
-Pkg.instantiate() # downloads the libplotpx artifact and dependencies
-using PlotPx
-
-data = [Float32(x + y) for y in 0:255, x in 0:255]
-
-# Receive PNG bytes in-memory
-png = PlotPx.write_png_bytes(data)
-
-# Or write the PNG to disk (returns the provided path)
-PlotPx.write_png_file("plot.png", data; saturation=10.0)
-
-# Custom RGBA gradient (two stops)
-colors = UInt8[0, 0, 0, 255, 255, 255, 255, 255]
-png_custom = PlotPx.write_png_bytes(:magnitude, data; colors=colors, saturation=5.0)
-
-# Alternate plot styles
-heat_points = [(10, 12), (64, 32, 0.5f0)]
-heat_png = PlotPx.write_png_bytes(:heatmap, heat_points; width=128, height=96)
-
-spectrum = Float32.(1:64) ./ 64
-spec_png = PlotPx.write_png_bytes(
-    :spectrum,
-    spectrum;
-    width=512,
-    height=256,
-    style=:gradient,
-    show_peaks=true,
-    peak_decay=0.05,
-)
-
-Pkg.deactivate()
-```
-
-API highlights:
-
-| Call | Use it for | Notes |
-| --- | --- | --- |
-| `write_png_bytes(data; kwargs...)` | Quick magnitude plots returned as PNG bytes. | Treats matrix inputs as `:magnitude` and infers width/height automatically. |
-| `write_png_bytes(plot::Symbol, data; kwargs...)` | Switching between `:magnitude`, `:magnitude_mapped`, `:heatmap`, or `:spectrum`. | Supply the plot-specific keywords (`image_width`/`image_height` for mapped plots, `width`/`height` for heatmaps, spectrum styling options, etc.). |
-| `write_png_file(path, plot::Symbol, data; kwargs...)` | Writing the rendered output straight to disk. | Mirrors the symbol-based API and returns the written path; omit the symbol to default to `:magnitude`. |
-
-> Both functions accept optional `saturation` (positive real) to clamp magnitude ranges and optional `colors` (multiples of 4 `UInt8` RGBA bytes). Errors from the Rust side surface as Julia exceptions with descriptive messages.
+PlotPx is distributed under the MIT License (`LICENSE`). The bundled font `RobotoMono-SemiBold.ttf` is provided by Google Fonts under the Apache 2.0 license.
