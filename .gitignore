@@ -1,0 +1,8 @@
+# Rust build artifacts
+/target
+
+# Generated test fixtures and their outputs
+/test_outputs/
+
+# macOS Finder metadata
+.DS_Store

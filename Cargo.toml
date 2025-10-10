@@ -1,0 +1,18 @@
+[package]
+name = "plotpx"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+
+[lib]
+name = "plotpx"
+crate-type = ["rlib", "cdylib"]
+
+[dependencies]
+png = "0.17"
+num-complex = "0.4"
+ab_glyph = "0.2"
+
+[dev-dependencies]
+criterion = "0.5"
+tempfile = "3"

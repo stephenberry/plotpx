@@ -1,0 +1,27 @@
+# Auto-generated artifact bindings. Update via `scripts/update_artifacts_from_metadata.py` or CI.
+
+[[plotpx]]
+arch = "x86_64"
+os = "linux"
+libc = "glibc"
+git-tree-sha1 = "f9ab336c2ae1ca1cc58a90eabc167792e163e4ce"
+[[plotpx.download]]
+url = "https://github.com/stephenberry/plotpx/releases/download/v0.1.9/plotpx-linux-x86_64.tar.gz"
+sha256 = "b9470828c3b6f8e5cda3f5f776f5121995b9aeb76b02a3e6a36c9de449355f8f"
+
+[[plotpx]]
+arch = "aarch64"
+os = "macos"
+git-tree-sha1 = "206aabf65525b8994abe8726eaef67dde646e931"
+[[plotpx.download]]
+url = "https://github.com/stephenberry/plotpx/releases/download/v0.1.9/plotpx-macos-aarch64.tar.gz"
+sha256 = "f9bb74f7e370048cc5fd6ae750e6cbb71a3cf936094b00673d3b70f32aefa238"
+
+[[plotpx]]
+arch = "x86_64"
+os = "windows"
+call = "msvc"
+git-tree-sha1 = "5d998e290bf1024a08879a27b578129031eeb167"
+[[plotpx.download]]
+url = "https://github.com/stephenberry/plotpx/releases/download/v0.1.9/plotpx-windows-x86_64.tar.gz"
+sha256 = "eaa3c9806e0dbfc218dabf16df3d5ee46b2df6a668ed792ca3884c44709fddd6"
