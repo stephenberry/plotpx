@@ -1,6 +1,6 @@
 [package]
 name = "plotpx"
-version = "0.1.4"
+version = "0.1.5"
 edition = "2021"
 license = "MIT"
 description = "Pixel-focused plotting engine that renders magnitude grids, heatmaps, and spectra to RGBA buffers"
