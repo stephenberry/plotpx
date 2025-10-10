@@ -4,24 +4,24 @@
 arch = "x86_64"
 os = "linux"
 libc = "glibc"
-git-tree-sha1 = "a3dd806eef0254888f7f02b39067f932773c6f8a"
+git-tree-sha1 = "0aee00cab8f2b55c387e28d2bdca081422d5477a"
 [[plotpx.download]]
-url = "https://github.com/stephenberry/plotpx/releases/download/v0.1.5/plotpx-linux-x86_64.tar.gz"
-sha256 = "3645f16e48b87365b0ffc2697bb92cbc3a5bbf96cb3671ac8bcf06a8714374d1"
+url = "https://github.com/stephenberry/plotpx/releases/download/v0.1.6/plotpx-linux-x86_64.tar.gz"
+sha256 = "1665b38bcf3a1c8d1a6032a749e88ca9e7fcf6a06bf63732304170d44994f682"
 
 [[plotpx]]
 arch = "aarch64"
 os = "macos"
-git-tree-sha1 = "d81ff65c8e135c16565d37e2810bc6d377eaaa6e"
+git-tree-sha1 = "341b777caf60f40b095ad25ad69c71107e900c00"
 [[plotpx.download]]
-url = "https://github.com/stephenberry/plotpx/releases/download/v0.1.5/plotpx-macos-aarch64.tar.gz"
-sha256 = "5b5ac65af05825a77cf3c9b2bedde995b48cd99e928c72fc3d10f6c623cd6bc4"
+url = "https://github.com/stephenberry/plotpx/releases/download/v0.1.6/plotpx-macos-aarch64.tar.gz"
+sha256 = "8ae9e2d4c17e3984441aac16db4e351d65489005afb475f91209991bad63ea75"
 
 [[plotpx]]
 arch = "x86_64"
 os = "windows"
 call = "msvc"
-git-tree-sha1 = "3d88b75ee0a8dcf528af54426768382f315a90c8"
+git-tree-sha1 = "a3744529acf6e7196fd083d0b06790855452d3c6"
 [[plotpx.download]]
-url = "https://github.com/stephenberry/plotpx/releases/download/v0.1.5/plotpx-windows-x86_64.tar.gz"
-sha256 = "fa888b6b6a6997ac13feb976b72df8b7e6cb89e4c644a113de59e137d0d43338"
+url = "https://github.com/stephenberry/plotpx/releases/download/v0.1.6/plotpx-windows-x86_64.tar.gz"
+sha256 = "d571d68c3ffec0aa80dd6e00df777a98c236175815cdfea7685c933f2c17eaf7"
